@@ -11,13 +11,17 @@ from fastapi import (
     status,
 )
 from fastapi.responses import FileResponse
+from markitdown import MarkItDown
 
 app = FastAPI()
+md = MarkItDown()
 
 
 async def process_the_curriculumn_vitae(file_path: str):
-    async with await anyio.open_file(file_path, 'rb') as local_file:
-        pass
+    markdown_result = md.convert(file_path).markdown
+
+
+    print(markdown_result)
 
 
 @app.post("/")
