@@ -323,6 +323,7 @@ dependencies = [
     { name = "fastapi", extra = ["standard"] },
     { name = "markitdown", extra = ["docx", "pdf"] },
     { name = "openai" },
+    { name = "pydantic-settings" },
     { name = "python-multipart" },
 ]
 
@@ -331,6 +332,7 @@ requires-dist = [
     { name = "fastapi", extras = ["standard"], specifier = ">=0.165.2" },
     { name = "markitdown", extras = ["docx", "pdf"], specifier = ">=0.1.10" },
     { name = "openai", specifier = ">=3.65.0" },
+    { name = "pydantic-settings", specifier = ">=2.16.4" },
     { name = "python-multipart", specifier = ">=0.0.34" },
 ]
 
