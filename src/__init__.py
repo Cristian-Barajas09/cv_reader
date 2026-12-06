@@ -1,0 +1,52 @@
+from typing import Annotated
+
+import anyio
+from fastapi import (
+    BackgroundTasks,
+    FastAPI,
+    File,
+    HTTPException,
+    Path,
+    UploadFile,
+    status,
+)
+from fastapi.responses import FileResponse
+
+app = FastAPI()
+
+
+async def process_the_curriculumn_vitae(file_path: str):
+    async with await anyio.open_file(file_path, 'rb') as local_file:
+        pass
+
+
+@app.post("/")
+async def upload_the_curriculum_vitae(file: Annotated[UploadFile, File()], background_tasks: BackgroundTasks):
+    """upload the curriculum vitae"""
+
+    valid_formats = ('application/pdf',)
+
+
+    if file.content_type not in valid_formats:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"the passed file doesn'nt accept content please send valid format in {valid_formats}"
+        )
+
+    local_path = f'./media/{file.filename}'
+
+    async with await anyio.open_file(local_path, 'wb') as local_file:
+        content = await file.read()
+
+        await local_file.write(
+            content
+        )
+
+    background_tasks.add_task(process_the_curriculumn_vitae, file_path=local_path)
+
+    return {"status": "ok"}
+
+@app.get("/{file_name}")
+async def get_curriculumn_vitae(file_name: Annotated[str, Path()]):
+
+    return FileResponse(f"./media/{file_name}", media_type="application/pdf")
