@@ -1,4 +1,4 @@
-from typing import Annotated, TypeVar
+from typing import Annotated
 
 import anyio
 from fastapi import (
@@ -13,32 +13,18 @@ from fastapi import (
 from fastapi.responses import FileResponse
 from markitdown import MarkItDown
 from openai import OpenAI
-from pydantic import BaseModel
-from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from src.config import constants
+from src.config.env import settings
 from src.presentation.schemas.review_model_schema import ReviewModelSchema
+from src.presentation.schemas.shared_schemas import DataResponse
 
-
-class AppSettings(BaseSettings):
-    """application base settings"""
-
-    model_base_url: str
-    model_name: str
-
-    model_config = SettingsConfigDict(env_file=".env")
-
-
-settings = AppSettings() # type: ignore
 app = FastAPI()
 md = MarkItDown()
 client = OpenAI(base_url=settings.model_base_url, api_key='api_key_simulada')
 
-T = TypeVar("T")
 
-class DataResponse[T](BaseModel):
-    """ Data generic resposne """
 
-    data: T
 
 async def process_the_curriculumn_vitae(file_path: str):
     markdown_result = md.convert(file_path).markdown
@@ -51,38 +37,7 @@ async def process_the_curriculumn_vitae(file_path: str):
         messages=[
             {
                 "role": "system",
-                "content": """
-                Eres un revisor de curriculumn vitae
-                tu tarea sera revisar el contenido de los curriculumn que nos pasen en formato
-                markdown deberas decir la ciudad, informacion personal, educacion y historial laboral.
-
-                formato esperado:
-                    ```json
-                    {
-	  "data": {
-		  "name": "Cristian Barajas",
-		  "phone": "+58 4247239504",
-		  "email": "cristian.barajasdev@gmail.com",
-		  "educations" : [
-			  {
-				  "from_date": "2026-03-05",
-				  "to_date": "2026-12-01",
-				  "title": "Tecnologo"
-			  },
-			/* ... */
-		  ],
-		  "jobs" : [
-			  {
-				  "from_date": "2026-03-05",
-				  "to_date": "2026-12-01",
-				  "title": "Tecnologo"
-			  },
-			/* ... */
-		  ],
-	  }
-                    }
-                    ```
-                """,
+                "content": constants.PROMPT_SYSTEM ,
             },
             {
                 "role": "user",
