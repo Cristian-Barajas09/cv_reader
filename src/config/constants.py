@@ -11,6 +11,7 @@ formato esperado:
 		  "name": "Cristian Barajas",
 		  "phone": "+58 4247239504",
 		  "email": "cristian.barajasdev@gmail.com",
+		  "current_location": "San Cristobal, Edo Tachira, Venezuela",
 		  "educations" : [
 			  {
 				  "from_date": "2026-03-05",
