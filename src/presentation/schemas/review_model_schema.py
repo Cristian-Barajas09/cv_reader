@@ -29,5 +29,6 @@ class ReviewModelSchema(BaseModel):
     name: str
     phone: str
     email: EmailStr
+    current_location: str | None
     educations: list[PeriodItem]
     jobs: list[PeriodItem]
