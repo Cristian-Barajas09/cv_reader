@@ -18,7 +18,6 @@ from fastapi import (
 )
 from fastapi.responses import FileResponse
 from markitdown import MarkItDown
-from openai import OpenAI
 
 from src.config import constants
 from src.infrastructure.dependencies.ai_model import AIModel
