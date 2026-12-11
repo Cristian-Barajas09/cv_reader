@@ -37,3 +37,4 @@ class ReviewModelSchema(BaseModel):
     current_location: str | None
     educations: list[Education]
     jobs: list[PeriodItem]
+    keywords: list[str]
