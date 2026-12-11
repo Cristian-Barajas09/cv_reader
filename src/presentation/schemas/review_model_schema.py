@@ -24,11 +24,16 @@ class PeriodItem(BaseModel):
     title: str
     currently: bool = False
 
+class University(BaseModel):
+    name: str
+
+class Education(PeriodItem):
+    university: University
 
 class ReviewModelSchema(BaseModel):
     name: str
     phone: str | None
     email: EmailStr | None
     current_location: str | None
-    educations: list[PeriodItem]
+    educations: list[Education]
     jobs: list[PeriodItem]
