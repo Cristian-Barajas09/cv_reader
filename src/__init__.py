@@ -22,7 +22,11 @@ from openai import OpenAI
 
 from src.config import constants
 from src.infrastructure.dependencies.ai_model import AIModel
-from src.infrastructure.dependencies.helpers import FileManager, LocalFileManager
+from src.infrastructure.dependencies.helpers import (
+    FileManager,
+    LocalFileManager,
+    Logger,
+)
 from src.infrastructure.dependencies.web_sockets import (
     ConnectionManager,
     get_connection_manager,
@@ -32,6 +36,7 @@ from src.presentation.schemas.shared_schemas import DataResponse
 
 app = FastAPI()
 md = MarkItDown()
+logger = Logger()
 
 
 async def process_the_curriculumn_vitae(
@@ -42,10 +47,11 @@ async def process_the_curriculumn_vitae(
 ):
     markdown_result = md.convert(file_path).markdown
 
+
     response = ai_model.send_messages([
         {
             "role": "system",
-            "content": constants.PROMPT_SYSTEM,
+            "content": constants.PROMPT_SYSTEM_READ_CV,
         },
         {"role": "user", "content": markdown_result},
     ])
@@ -59,7 +65,7 @@ async def process_the_curriculumn_vitae(
     )
 
 
-@app.post("/")
+@app.post("/cv/check")
 async def upload_the_curriculum_vitae(
     file: Annotated[UploadFile, File()],
     channel_id: Annotated[UUID, Form()],
@@ -78,10 +84,10 @@ async def upload_the_curriculum_vitae(
             detail=f"the passed file doesn'nt accept content please send valid format in {valid_formats}",
         )
 
-    if not os.path.isdir('./media'):
-        os.mkdir('./media')
+    if not os.path.isdir(constants.UPLOAD_FILE_DIRECTORY):
+        os.mkdir(constants.UPLOAD_FILE_DIRECTORY)
 
-    local_path = f"./media/{file.filename}"
+    local_path = f"{constants.UPLOAD_FILE_DIRECTORY}/{file.filename}"
 
     content = await file.read()
     await file_manager.upload_file(local_path, content)
@@ -100,7 +106,7 @@ async def upload_the_curriculum_vitae(
 @app.get("/{file_name}")
 async def get_curriculumn_vitae(file_name: Annotated[str, Path()]):
 
-    return FileResponse(f"./media/{file_name}", media_type="application/pdf")
+    return FileResponse(f"{constants.UPLOAD_FILE_DIRECTORY}/{file_name}", media_type="application/pdf")
 
 
 @app.websocket("/ws/{channel}")
