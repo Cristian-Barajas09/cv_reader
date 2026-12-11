@@ -31,6 +31,7 @@ from src.infrastructure.dependencies.web_sockets import (
     ConnectionManager,
     get_connection_manager,
 )
+from src.presentation.schemas.cv_schemas import CvCheckResponse
 from src.presentation.schemas.review_model_schema import ReviewModelSchema
 from src.presentation.schemas.shared_schemas import DataResponse
 
@@ -43,22 +44,21 @@ async def process_the_curriculumn_vitae(
     connection_manager: ConnectionManager,
     ai_model: AIModel,
     file_path: str,
-    channel_id: UUID
+    channel_id: UUID,
 ):
     markdown_result = md.convert(file_path).markdown
 
-
-    response = ai_model.send_messages([
-        {
-            "role": "system",
-            "content": constants.PROMPT_SYSTEM_READ_CV,
-        },
-        {"role": "user", "content": markdown_result},
-    ])
-
-    schema_response = DataResponse[ReviewModelSchema].model_validate_json(
-        response
+    response = ai_model.send_messages(
+        [
+            {
+                "role": "system",
+                "content": constants.PROMPT_SYSTEM_READ_CV,
+            },
+            {"role": "user", "content": markdown_result},
+        ]
     )
+
+    schema_response = DataResponse[ReviewModelSchema].model_validate_json(response)
 
     await connection_manager.send_to_channel(
         str(channel_id), schema_response.model_dump(mode="json")
@@ -72,7 +72,7 @@ async def upload_the_curriculum_vitae(
     connection_manager: Annotated[ConnectionManager, Depends(get_connection_manager)],
     file_manager: Annotated[FileManager, Depends(LocalFileManager)],
     background_tasks: BackgroundTasks,
-    ai_model: Annotated[AIModel, Depends()]
+    ai_model: Annotated[AIModel, Depends()],
 ):
     """upload the curriculum vitae"""
 
@@ -97,16 +97,20 @@ async def upload_the_curriculum_vitae(
         ai_model=ai_model,
         connection_manager=connection_manager,
         file_path=local_path,
-        channel_id=channel_id
+        channel_id=channel_id,
     )
 
-    return {"status": "ok", "channel_id": channel_id}
+    return DataResponse[CvCheckResponse](
+        data=CvCheckResponse(status="ok", channel_id=channel_id)
+    )
 
 
 @app.get("/{file_name}")
 async def get_curriculumn_vitae(file_name: Annotated[str, Path()]):
 
-    return FileResponse(f"{constants.UPLOAD_FILE_DIRECTORY}/{file_name}", media_type="application/pdf")
+    return FileResponse(
+        f"{constants.UPLOAD_FILE_DIRECTORY}/{file_name}", media_type="application/pdf"
+    )
 
 
 @app.websocket("/ws/{channel}")
