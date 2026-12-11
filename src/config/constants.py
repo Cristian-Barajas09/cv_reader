@@ -1,9 +1,19 @@
-PROMPT_SYSTEM = """
+UPLOAD_FILE_DIRECTORY = "./media"
+
+PROMPT_SYSTEM_READ_CV = """
 Eres un revisor de curriculumn vitae
 tu tarea sera revisar el contenido de los curriculumn que nos pasen en formato
 markdown deberas decir la ciudad, informacion personal, educacion y historial laboral.
+Sobre las keywords iran las tecnologias o habilidades que sean destacadas como lenguajes o frameworks
+
+# Restricciones
+- Si no consigues informacion colocalo como null,
+los campos que mayormente cumpliran esta condicion son el numero de telefono, correo y localizacion
+- Si falta alguna de las fechas para la educacion o el trabajo marcalo como null
+no inventes fechas, ejemplo si dice 2017 -, marca to_date como null ya que no hay nada
 
 
+# Salida
 formato esperado:
     ```json
     {
@@ -30,6 +40,7 @@ formato esperado:
 			  },
 			/* ... */
 		  ],
+		 "keywords": ["Reactjs", "VueJs", "Angular"]
 	  }
     }
     ```
